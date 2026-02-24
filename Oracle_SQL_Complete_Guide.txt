@@ -1,0 +1,200 @@
+ORACLE SQL – INTERMEDIATE + DCL + TCL COMMANDS
+
+  -----------------------------------
+  1. DDL (DATA DEFINITION LANGUAGE)
+  -----------------------------------
+
+CREATE TABLE
+
+CREATE TABLE students ( student_id NUMBER PRIMARY KEY, name VARCHAR2(50)
+NOT NULL, department VARCHAR2(50), marks NUMBER(5,2) );
+
+ALTER TABLE (Add Column)
+
+ALTER TABLE students ADD grade VARCHAR2(2);
+
+ALTER TABLE (Modify Column)
+
+ALTER TABLE students MODIFY name VARCHAR2(100);
+
+DROP TABLE
+
+DROP TABLE students;
+
+TRUNCATE TABLE
+
+TRUNCATE TABLE students;
+
+  -------------------------------------
+  2. DML (DATA MANIPULATION LANGUAGE)
+  -------------------------------------
+
+INSERT
+
+INSERT INTO students VALUES (1, ‘Arun’, ‘CSE’, 85); COMMIT;
+
+UPDATE
+
+UPDATE students SET marks = 90 WHERE student_id = 1; COMMIT;
+
+DELETE
+
+DELETE FROM students WHERE student_id = 1; COMMIT;
+
+MERGE (Upsert)
+
+MERGE INTO students s USING new_students n ON (s.student_id =
+n.student_id) WHEN MATCHED THEN UPDATE SET s.marks = n.marks WHEN NOT
+MATCHED THEN INSERT (student_id, name, department, marks) VALUES
+(n.student_id, n.name, n.department, n.marks);
+
+  ------------------------
+  3. SELECT + CONDITIONS
+  ------------------------
+
+SELECT with WHERE
+
+SELECT * FROM students WHERE marks > 80;
+
+BETWEEN
+
+SELECT * FROM students WHERE marks BETWEEN 70 AND 90;
+
+IN
+
+SELECT * FROM students WHERE department IN (‘CSE’,‘ECE’);
+
+LIKE
+
+SELECT * FROM students WHERE name LIKE ‘A%’;
+
+ORDER BY
+
+SELECT * FROM students ORDER BY marks DESC;
+
+GROUP BY + HAVING
+
+SELECT department, AVG(marks) FROM students GROUP BY department HAVING
+AVG(marks) > 75;
+
+  ----------
+  4. JOINS
+  ----------
+
+INNER JOIN
+
+SELECT s.name, d.dept_name FROM students s INNER JOIN departments d ON
+s.dept_id = d.dept_id;
+
+LEFT JOIN
+
+SELECT s.name, d.dept_name FROM students s LEFT JOIN departments d ON
+s.dept_id = d.dept_id;
+
+RIGHT JOIN
+
+SELECT s.name, d.dept_name FROM students s RIGHT JOIN departments d ON
+s.dept_id = d.dept_id;
+
+FULL OUTER JOIN
+
+SELECT s.name, d.dept_name FROM students s FULL JOIN departments d ON
+s.dept_id = d.dept_id;
+
+  -------------------
+  5. SET OPERATIONS
+  -------------------
+
+UNION
+
+SELECT name FROM cse_students UNION SELECT name FROM ece_students;
+
+UNION ALL
+
+SELECT name FROM cse_students UNION ALL SELECT name FROM ece_students;
+
+INTERSECT
+
+SELECT name FROM cse_students INTERSECT SELECT name FROM ece_students;
+
+MINUS
+
+SELECT name FROM cse_students MINUS SELECT name FROM ece_students;
+
+  -----------------------
+  6. ANALYTIC FUNCTIONS
+  -----------------------
+
+RANK
+
+SELECT name, AVG(marks), RANK() OVER (ORDER BY AVG(marks) DESC) AS
+rank_position FROM students GROUP BY name;
+
+DENSE_RANK
+
+SELECT name, AVG(marks), DENSE_RANK() OVER (ORDER BY AVG(marks) DESC) AS
+rank_position FROM students GROUP BY name;
+
+  ---------------------------------------
+  7. TCL (TRANSACTION CONTROL LANGUAGE)
+  ---------------------------------------
+
+COMMIT
+
+COMMIT;
+
+ROLLBACK
+
+ROLLBACK;
+
+SAVEPOINT
+
+SAVEPOINT before_update;
+
+ROLLBACK TO SAVEPOINT
+
+ROLLBACK TO before_update;
+
+Example Transaction
+
+UPDATE students SET marks = 95 WHERE student_id = 1; SAVEPOINT s1;
+
+UPDATE students SET marks = 60 WHERE student_id = 2;
+
+ROLLBACK TO s1; – Undoes second update only COMMIT;
+
+  --------------------------------
+  8. DCL (DATA CONTROL LANGUAGE)
+  --------------------------------
+
+CREATE USER
+
+CREATE USER test_user IDENTIFIED BY password123;
+
+Grant Basic Connection
+
+GRANT CONNECT TO test_user;
+
+Grant Table Permission
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON students TO test_user;
+
+Grant All Privileges on Table
+
+GRANT ALL ON students TO test_user;
+
+Revoke Permission
+
+REVOKE INSERT, UPDATE ON students FROM test_user;
+
+DROP USER
+
+DROP USER test_user;
+
+Drop User with Objects
+
+DROP USER test_user CASCADE;
+
+  ----------------------------------
+  END OF COMPLETE ORACLE SQL GUIDE
+  ----------------------------------
